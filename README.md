@@ -21,7 +21,7 @@ A DeepSeekRuntime (DSH) plugin that drives the Visual Studio debugger over EnvDT
 
 ## 安装
 
-从发布包安装：
+从 [Releases](https://github.com/AGE-1000/dsh-visualstudio-using/releases/latest) 下载 `dsh-visualstudio-using-0.1.0.tgz`，然后：
 
 ```powershell
 dsh plugin add dsh-visualstudio-using-0.1.0.tgz
