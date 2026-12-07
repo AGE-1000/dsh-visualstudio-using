@@ -1,5 +1,7 @@
 # dsh-visualstudio-using
 
+[![npm](https://img.shields.io/npm/v/dsh-visualstudio-using.svg)](https://www.npmjs.com/package/dsh-visualstudio-using) [![license](https://img.shields.io/npm/l/dsh-visualstudio-using.svg)](LICENSE)
+
 让 AI 直接操作本机 Visual Studio 的调试器：启动、暂停、单步、断点、局部变量、调用栈、输出面板、CPU／内存指标，以及一个能自己循环命中断点并出报告的自动调试器。
 
 A DeepSeekRuntime (DSH) plugin that drives the Visual Studio debugger over EnvDTE COM — no VSIX, no NuGet, no admin rights.
@@ -21,7 +23,13 @@ A DeepSeekRuntime (DSH) plugin that drives the Visual Studio debugger over EnvDT
 
 ## 安装
 
-从 [Releases](https://github.com/AGE-1000/dsh-visualstudio-using/releases/latest) 下载 `dsh-visualstudio-using-0.1.0.tgz`，然后：
+从 npm 安装（推荐）：
+
+```powershell
+dsh plugin add dsh-visualstudio-using
+```
+
+或从 [Releases](https://github.com/AGE-1000/dsh-visualstudio-using/releases/latest) 下载 `dsh-visualstudio-using-0.1.0.tgz` 后离线安装：
 
 ```powershell
 dsh plugin add dsh-visualstudio-using-0.1.0.tgz
