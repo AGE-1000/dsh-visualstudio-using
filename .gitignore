@@ -1,0 +1,21 @@
+# build output
+helper/bin/
+node_modules/
+.pack/
+
+# generated test artifacts
+test/e2e-report.json
+*.tgz
+
+# dotnet build output
+samples/**/bin/
+samples/**/obj/
+samples/**/.vs/
+
+# local working notes (not part of the public project)
+PROJECT-CARDS.md
+PROMPT-dsh-visualstudio-using.md
+
+# OS noise
+Thumbs.db
+.DS_Store

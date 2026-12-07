@@ -1,0 +1,15 @@
+# dsh-visualstudio-using — DSH bundle patch layer
+#
+# Mounts the plugin into the current profile. The plugin ships a C# STA helper
+# (VsBridge.exe) that talks EnvDTE over COM; it is compiled on first use with the
+# in-box .NET Framework compiler, so no VSIX, no NuGet and no admin rights are needed.
+#
+# Config is optional: helperPath overrides the helper binary, requestTimeoutMs
+# raises the per-request timeout for slow builds.
+
+- insert:
+    - id: dsh-visualstudio-using
+      name: 'dsh-visualstudio-using'
+      config:
+        helperPath: ''
+        requestTimeoutMs: 30000

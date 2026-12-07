@@ -1,0 +1,54 @@
+{
+  "name": "dsh-visualstudio-using",
+  "version": "0.1.0",
+  "description": "DeepSeekRuntime plugin that drives the Visual Studio debugger over EnvDTE COM: start/break/step, breakpoints, locals, stack, output, CPU/memory metrics and scripted auto-debug on any Windows machine.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./tools": "./lib/tools/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "helper",
+    "!helper/bin/**",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "docs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "visual-studio",
+    "debugger",
+    "debugging",
+    "envdte",
+    "windbg-alternative"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "build:helper": "powershell -NoProfile -ExecutionPolicy Bypass -File helper/build-helper.ps1",
+    "test": "node test/run.mjs",
+    "test:e2e": "node test/e2e-vs.mjs"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "author": "dsh-visualstudio-using contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AGE-1000/dsh-visualstudio-using.git"
+  },
+  "homepage": "https://github.com/AGE-1000/dsh-visualstudio-using#readme",
+  "bugs": {
+    "url": "https://github.com/AGE-1000/dsh-visualstudio-using/issues"
+  }
+}
