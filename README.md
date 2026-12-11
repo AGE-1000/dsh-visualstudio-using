@@ -77,7 +77,7 @@ vs_debug action=detach                # 只分离，不杀进程
 
 想一次跑完一轮排查，用 `vs_auto_debug`：它自己启动调试、循环等断点、每次命中抓快照（栈 + 局部变量 + 监视表达式 + 输出增量），到最后或超时收敛，输出报告与 JSONL 轨迹。
 
-## 工具一览
+## 工具一览（17 个）
 
 | 工具 | 作用 |
 | --- | --- |
@@ -95,12 +95,32 @@ vs_debug action=detach                # 只分离，不杀进程
 | `vs_metrics` | CPU／内存／句柄／线程采样（OS 级，任意进程） |
 | `vs_profile` | dotnet-trace 采样剖析；没有工具链时明确降级为 OS 采样 |
 | `vs_auto_debug` | 自动调试循环 + 报告 + JSONL 轨迹 |
+| `vs_gpu` | GPU 利用率（按引擎）与显存，任意进程可用 |
+| `vs_hotspots` | 函数级 CPU 归因（调试器栈采样） |
+| `vs_frame_report` | 同窗口 CPU/GPU 采集，判定 CPU-bound 还是 GPU-bound |
+
+
+## 诊断：谁在吃 CPU / GPU
+
+排查掉帧，先量再改：
+
+1. `vs_frame_report` 跑 8 秒：同时采 CPU 与 GPU，直接给结论——GPU 满载就去看 DrawCall/着色器，CPU 高就继续往下挖。
+2. `vs_gpu` 看是哪个引擎在吃：3d / copy / videodecode / videoencode，以及专用显存是否逼近上限。
+3. `vs_metrics` / `metrics.threads` 看是哪个线程在烧 CPU（主线程、渲染线程、GC 线程）。
+4. `vs_hotspots` 抓函数级归因：反复中断并读调用栈，统计栈顶函数占比。
+
+关于 `vs_hotspots` 的两个诚实说明：
+
+- 它是**栈采样**，不是插桩：百分比是「该函数出现在栈顶的采样比例」，不是精确耗时；采样次数越多越稳。
+- 采样会让被调试进程反复暂停，帧率会明显下降。这是 profiling 手段，测完记得 `vs_debug(action=stop)`。
+
+本机没有 dotnet-trace 时，.NET 的性能剖析走不了 `vs_profile`，但 `vs_hotspots` 的调试器采样路径依然可用——它对 .NET 和原生进程都有效。
 
 ## 工作原理
 
 ```text
 DSH (Node)
-  lib/index.js            注册 14 个工具，附带一段静态提示词
+  lib/index.js            注册 17 个工具，附带一段静态提示词
     lib/bridge/client.js  单例子进程 · NDJSON 帧 · 超时/取消/崩溃重启
       VsBridge.exe        C# net48 [STAThread]，消息泵，串行执行 COM
         EnvDTE / ROT  <-> Visual Studio（独立进程）

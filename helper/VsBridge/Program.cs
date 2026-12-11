@@ -80,7 +80,7 @@ namespace VsBridge
                     Wire.Ok(id, Hello(), null);
                     continue;
                 }
-                if (op == "metrics.sample" || op == "profile.start")
+                if (op == "metrics.sample" || op == "profile.start" || op == "metrics.threads" || op == "gpu.sample" || op == "frame.report")
                 {
                     var captured = args;
                     Task.Run(() => Handle(op, id, captured));
@@ -158,6 +158,10 @@ namespace VsBridge
                 case "inspect.evaluate": return OpsInspect.Evaluate(_ctx, args);
                 case "output.read": return OpsInspect.Output(_ctx, args);
                 case "metrics.sample": return OpsMetrics.Sample(args);
+                case "metrics.threads": return OpsDiag.Threads(args);
+                case "gpu.sample": return OpsDiag.Gpu(args);
+                case "frame.report": return OpsDiag.Frame(args);
+                case "hotspots.collect": return OpsDiag.Hotspots(_ctx, args);
                 case "profile.start": return OpsMetrics.Profile(args);
                 case "autodebug.start": return _ctx.Auto.Start(args);
                 case "autodebug.status": return _ctx.Auto.Status(args);

@@ -332,7 +332,7 @@ namespace VsBridge
             {
                 case "start":
                 case "continue":
-                    try { Com.Retry(() => d.Go(false)); }
+                    try { Com.Retry(() => d.Go(false), 60, 150); }
                     catch (Exception primary)
                     {
                         // Go 在部分状态下会返回 VS 私有错误（如 0x89711007），改用命令面兜底
@@ -353,7 +353,7 @@ namespace VsBridge
                 case "stop":
                     // 程序已自然结束时调试器已回到设计模式，此时 Stop 会抛 E_FAIL
                     if (Session.ModeName(Com.Retry(() => s.Dte.Debugger.CurrentMode)) == "design") break;
-                    try { Com.Retry(() => d.Stop(false)); }
+                    try { Com.Retry(() => d.Stop(false), 60, 150); }
                     catch (Exception) { Com.Retry(() => s.Dte.ExecuteCommand("Debug.StopDebugging")); }
                     // 停止是异步的：等回到设计模式再读状态
                     System.Threading.Thread.Sleep(400);

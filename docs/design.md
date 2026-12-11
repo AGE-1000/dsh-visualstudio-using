@@ -92,3 +92,45 @@ done → 写 JSONL、发 autodebug.done 事件、状态变 done
 - **假宿主**：`test/fixtures/fake-helper.mjs` 按协议回帧，覆盖成功、错误、超时、崩溃、事件五种路径，桥的健壮性不依赖真 VS。
 - **schema**：自己实现 PTC 子集校验（type/oneOf/properties/items/enum/const + 注解），禁止 `pattern`、`minItems` 等会让工具退化成 unknown 的关键字。
 - **端到端**：另起一个独立 VS 实例（`--launch`），跑完整链路；测试结束 taskkill 该实例，不碰用户已打开的 IDE。
+## 诊断：GPU / CPU 归因（0.2.0）
+
+这一层不依赖 VS，除了函数级归因要借调试器读栈。
+
+### GPU：为什么只能走性能计数器
+
+DXGI 的显存查询是「本进程内」的 API，跨进程拿不到别人的 GPU 占用；能跨进程的只有 Windows 性能计数器：
+
+- `\GPU Engine(*)\Utilization Percentage`：实例名形如 `pid_1234_luid_0x..._phys_0_eng_0_engtype_3d`，按 pid 过滤、按 engtype 聚合。
+- `\GPU Process Memory(*)\Dedicated Usage` / `Shared Usage`：同进程的专用/共享显存。
+
+用 `PdhAddEnglishCounter` 而不是 `PdhAddCounter`，避免中文系统上计数器名被本地化。读取用 `PdhGetFormattedCounterArray`（先取长度、再分配缓冲），逐项解析实例名。
+
+限制：虚拟机与远程桌面里常常没有 GPU Engine 计数器；进程没有 GPU 活动时实例根本不会出现（返回 0 是正常的，不是 bug）。
+
+### 按线程：不用 PDH
+
+`\Thread(*)\% Processor Time` 的实例名在不同 Windows 版本上并不稳定（有时是裸线程 ID，有时带进程前缀），所以按线程的 CPU 直接用 `ProcessThread.TotalProcessorTime` 做两次差分：拿到目标进程的线程 ID 集合，采样前后各读一次，除以时间窗与逻辑核数。
+
+### 按函数：调试器栈采样
+
+没有 dotnet-trace、也不想依赖 xperf/WPA 的 ETL 解析，所以做一个「栈采样器」：反复 暂停 → 读 `CurrentThread.StackFrames` → 继续，统计每个函数出现在栈顶（self）与调用链中的次数。
+
+两个实测结论写在代码注释里，避免后来者重踩：
+
+1. `Debugger.Break(false)` 在运行态下会被接受但**不会改变模式**——必须用 IDE 命令 `Debug.BreakAll`。而且 BreakAll 在调试器已经停下时会返回 E_FAIL，这是正常的回退场景，不该刷告警。
+2. 连续暂停会让 VS 偶尔回 `RPC_E_CALL_REJECTED`，读栈要短重试。
+
+这个方法对 .NET 与原生进程都有效（函数名来自调试符号），代价是目标会被反复冻住：它是 profiling 手段，不是生产环境常驻监控。
+
+### 帧预算报告
+
+同一时间窗内同时采进程 CPU 与 GPU（各自差分），按窗口均值判断：
+
+| 条件 | 结论 |
+| --- | --- |
+| GPU 均值 ≥ 85% | GPU 瓶颈：看 DrawCall、着色器、后处理、分辨率 |
+| CPU 均值 ≥ 60% | CPU 瓶颈：用 vs_hotspots 找栈顶热点 |
+| GPU ≥ 55% 但未满载 | GPU 偏重：先降渲染开销 |
+| 都不高 | 等待/限帧/串行：检查垂直同步与 Present 设置 |
+
+GPU 计数器不可用时返回 `bound: unknown` 并说明原因，不猜。

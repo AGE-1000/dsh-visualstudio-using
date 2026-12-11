@@ -1,7 +1,7 @@
 {
   "name": "dsh-visualstudio-using",
-  "version": "0.1.0",
-  "description": "DeepSeekRuntime plugin that drives the Visual Studio debugger over EnvDTE COM: start/break/step, breakpoints, locals, stack, output, CPU/memory metrics and scripted auto-debug on any Windows machine.",
+  "version": "0.2.0",
+  "description": "DeepSeekRuntime plugin that drives the Visual Studio debugger over EnvDTE COM, with GPU/CPU diagnostics: breakpoints, stepping, locals, stack, output, per-thread and per-function CPU attribution, GPU utilisation and frame-bound reports.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -26,9 +26,12 @@
     "dsh-plugin",
     "visual-studio",
     "debugger",
-    "debugging",
     "envdte",
-    "windbg-alternative"
+    "profiling",
+    "gpu",
+    "frame-time",
+    "windows",
+    "ai-agent"
   ],
   "license": "MIT",
   "scripts": {
