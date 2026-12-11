@@ -298,6 +298,11 @@ namespace VsBridge
 
         static IDictionary<string, object> HotspotsCore(Ctx ctx, IDictionary<string, object> args)
         {
+            _stage = "capability";
+            string requested = Json.Str(args, "mode", "auto");
+            if (requested == "dotnet" && Env.OnPath("dotnet-trace.exe") == null)
+                throw new BridgeException("CAPABILITY_UNAVAILABLE", "本机没有 dotnet-trace，无法做 .NET 采样剖析", "安装 dotnet-trace 后改用 mode=dotnet，或使用 mode=debugger（不依赖外部工具）");
+
             _stage = "require";
             var s = OpsVs.Require(ctx);
             string mode = Json.Str(args, "mode", "auto");
