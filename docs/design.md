@@ -134,3 +134,24 @@ DXGI 的显存查询是「本进程内」的 API，跨进程拿不到别人的 G
 | 都不高 | 等待/限帧/串行：检查垂直同步与 Present 设置 |
 
 GPU 计数器不可用时返回 `bound: unknown` 并说明原因，不猜。
+## 性能探查器（0.3.0）
+
+VS 的性能探查器属于 Diagnostics Hub，没有任何可用的命令行入口（本机没有 VSDiagnostics.exe，vsperfcmd 也没有），但它暴露了一组 DTE 命令，插件就是靠这组命令驱动的：
+
+| 命令 | 作用 |
+| --- | --- |
+| `Debug.DiagnosticsHub.Launch` | 打开探查器页面 |
+| `Debug.StartPerformanceAnalysis` | 按当前勾选启动一次采集 |
+| `Debug.StopPerformanceAnalysis` | 停止采集 |
+| `Debug.DiagnosticsHub.StopCollection` | 停止采集的备用命令 |
+| `Debug.DiagnosticsHub.Relaunch` | 用上次配置重跑 |
+
+关键实现细节：**这条命令的成功返回值不可信**。实测 `Debug.StartPerformanceAnalysis` 经常返回 `E_FAIL` 或 `RPC_E_CALL_REJECTED`，而 VS 窗口标题已经变成 `...报告20261212-1458.diagsession`，采集确实开始了。所以成败判据改成文件系统：
+
+1. 记录启动时刻 `t0`；
+2. 执行命令（忽略返回错误）；
+3. 轮询 `%TEMP%\dh` 下是否有 `*.diagsession` 的修改时间晚于 `t0 - 2s`；
+4. 没有就重试 3 次，并在重试之间触发 `Relaunch`；
+5. 仍没有才报 `PROFILER_START_FAILED`，并提示先在页面上勾选工具。
+
+真实采样数据不在那个 22 字节的 `.diagsession` 里，而在同目录的 `Report.<guid>` 中（CPU/GPU/内存采样分片，几十 MB 级别）。工具同时返回会话路径与数据目录的文件数/字节数，用来证明确实采到了东西。

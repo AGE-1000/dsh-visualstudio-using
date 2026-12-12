@@ -150,6 +150,12 @@ namespace VsBridge
                 case "debug.exec": return OpsVs.Debug(_ctx, args);
                 case "debug.state": return OpsVs.StateOf(OpsVs.Require(_ctx));
                 case "debug.step": return OpsVs.Step(_ctx, args);
+                case "debug.command": return OpsVs.Command(_ctx, args);
+                case "profiler.open": return OpsProfiler.Open(_ctx, args);
+                case "profiler.start": return OpsProfiler.Start(_ctx, args);
+                case "profiler.stop": return OpsProfiler.Stop(_ctx, args);
+                case "profiler.status": return OpsProfiler.Status(_ctx, args);
+                case "profiler.list": return OpsProfiler.List(_ctx, args);
                 case "debug.probe": return OpsVs.Probe(_ctx, args);
                 case "breakpoint.exec": return OpsVs.Breakpoint(_ctx, args);
                 case "inspect.stack": return OpsInspect.Stack(_ctx, args);

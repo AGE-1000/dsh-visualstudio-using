@@ -31,7 +31,7 @@ function stubBridge() {
 
 export async function run(check) {
   const tools = createAllTools({ bridge: stubBridge(), ctx: {}, config: {} });
-  check('工具数量为 17', tools.length === 17, '实际 ' + tools.length);
+  check('工具数量为 18', tools.length === 18, '实际 ' + tools.length);
   const names = new Set();
   for (const tool of tools) {
     check('工具名合法: ' + tool.name, /^vs_[a-z_]+$/.test(tool.name), tool.name);

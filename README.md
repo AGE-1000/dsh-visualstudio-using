@@ -77,7 +77,7 @@ vs_debug action=detach                # 只分离，不杀进程
 
 想一次跑完一轮排查，用 `vs_auto_debug`：它自己启动调试、循环等断点、每次命中抓快照（栈 + 局部变量 + 监视表达式 + 输出增量），到最后或超时收敛，输出报告与 JSONL 轨迹。
 
-## 工具一览（17 个）
+## 工具一览（18 个）
 
 | 工具 | 作用 |
 | --- | --- |
@@ -98,7 +98,22 @@ vs_debug action=detach                # 只分离，不杀进程
 | `vs_gpu` | GPU 利用率（按引擎）与显存，任意进程可用 |
 | `vs_hotspots` | 函数级 CPU 归因（调试器栈采样） |
 | `vs_frame_report` | 同窗口 CPU/GPU 采集，判定 CPU-bound 还是 GPU-bound |
+| `vs_profiler` | 驱动 VS 性能探查器：open / start / stop / status / list |
 
+
+
+## 性能探查器（vs_profiler）
+
+VS 的性能探查器（Diagnostics Hub）没有命令行入口，插件用 DTE 命令驱动它：
+
+- `vs_profiler action=open` —— 打开探查器页面，页面上可勾选 CPU 使用率 / GPU 使用情况 / 内存使用率 / 事件查看器 / 文件 IO。
+- `vs_profiler action=start` —— 启动一次采集（沿用页面上次勾选；若没选过，先 `open` 再勾）。
+- `vs_profiler action=stop` —— 停止并返回会话文件与采样数据目录。
+- `vs_profiler action=status|list` —— 采集状态与历史会话。
+
+产物：会话文件在 `%TEMP%\dh\<会话名>.diagsession`，真实采样数据在同目录的 `Report.<guid>` 里；用 VS 打开该会话即可看 CPU 火焰图、GPU 引擎时间线与内存曲线。
+
+一个必须知道的实现细节：`Debug.StartPerformanceAnalysis` 经常返回 E_FAIL 或 RPC_E_CALL_REJECTED，但采集其实已经起来了。所以工具不拿命令返回值判成败，而是看「`%TEMP%\dh` 下是否有会话文件在启动之后被写过」，并带 3 次重试与 `Relatch` 回退。
 
 ## 诊断：谁在吃 CPU / GPU
 
@@ -120,7 +135,7 @@ vs_debug action=detach                # 只分离，不杀进程
 
 ```text
 DSH (Node)
-  lib/index.js            注册 17 个工具，附带一段静态提示词
+  lib/index.js            注册 18 个工具，附带一段静态提示词
     lib/bridge/client.js  单例子进程 · NDJSON 帧 · 超时/取消/崩溃重启
       VsBridge.exe        C# net48 [STAThread]，消息泵，串行执行 COM
         EnvDTE / ROT  <-> Visual Studio（独立进程）

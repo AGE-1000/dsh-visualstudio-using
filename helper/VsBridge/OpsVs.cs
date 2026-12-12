@@ -621,6 +621,27 @@ namespace VsBridge
             }
         }
 
+        /// <summary>诊断用：按名字执行任意 VS 命令（性能探查器就靠这组命令驱动）。</summary>
+        public static IDictionary<string, object> Command(Ctx ctx, IDictionary<string, object> args)
+        {
+            var s = Require(ctx);
+            string name = Json.Str(args, "command");
+            string commandArgs = Json.Str(args, "commandArgs", "");
+            if (string.IsNullOrEmpty(name)) throw new BridgeException("INVALID_ARGUMENT", "需要 command（VS 命令名）", null);
+            try
+            {
+                if (string.IsNullOrEmpty(commandArgs)) Com.Retry(() => s.Dte.ExecuteCommand(name), 40, 150);
+                else Com.Retry(() => s.Dte.ExecuteCommand(name, commandArgs), 40, 150);
+            }
+            catch (Exception ex)
+            {
+                throw new BridgeException("COMMAND_FAILED", "执行命令 " + name + " 失败：" + ex.Message, "确认该命令在当前 VS 状态可用（有些命令只在调试或项目打开时可用）");
+            }
+            var map = StateOf(s);
+            map["command"] = name;
+            return map;
+        }
+
         public static IDictionary<string, object> Step(Ctx ctx, IDictionary<string, object> args)
         {
             var s = Require(ctx);

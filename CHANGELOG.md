@@ -1,3 +1,9 @@
+## 0.3.0
+
+- 新增 `vs_profiler`：驱动 Visual Studio 性能探查器（Diagnostics Hub）——`open` 打开探查器页面，`start`/`stop` 启动并停止一次采集，`status`/`list` 查看会话。
+- 采集结果落在 `%TEMP%\dh\<会话名>.diagsession`（真实采样数据在同目录的 `Report.<guid>` 里），可直接在 VS 打开看 CPU / GPU / 内存视图。
+- 实测修正：`Debug.StartPerformanceAnalysis` 常返回 E_FAIL 或 RPC_E_CALL_REJECTED，但采集其实已经启动；因此以「会话文件在 t0 之后被写过」作为成功判据，并带 3 次重试 + `Relatch` 回退。
+- 工具数 17 → 18。
 ## 0.2.0
 
 - 新增 GPU 诊断：`vs_gpu` 按引擎（3d / compute / copy / videodecode / videoencode）给出利用率，并给出专用与共享显存。
