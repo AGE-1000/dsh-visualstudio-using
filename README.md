@@ -17,7 +17,7 @@ A DeepSeekRuntime (DSH) plugin that drives the Visual Studio debugger over EnvDT
 | 系统 | Windows 10 / 11，x64 |
 | IDE | Visual Studio 2017／2019／2022／2026 任一版本（社区版即可） |
 | 运行时 | .NET Framework 4.8（Win10 起系统内置，无需安装 .NET SDK） |
-| 宿主 | DeepSeekRuntime（DSH），Node 20+ |
+| 宿主 | DeepSeekRuntime（DSH）>= 0.2.0，Node >= 20 |
 
 没装 Visual Studio 的机器上也能用：指标类工具（`vs_metrics`／`vs_profile`）走系统级采样，不依赖 IDE；调试类工具会如实返回 `VS_NOT_INSTALLED`。
 

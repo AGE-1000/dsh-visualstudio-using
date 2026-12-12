@@ -1,3 +1,7 @@
+## 0.3.1
+
+- 声明宿主要求 `engines.dsh >=0.2.0`，市场卡片不再显示「未声明宿主要求」。
+- 元数据版本递增，功能与 0.3.0 相同。
 ## 0.3.0
 
 - 新增 `vs_profiler`：驱动 Visual Studio 性能探查器（Diagnostics Hub）——`open` 打开探查器页面，`start`/`stop` 启动并停止一次采集，`status`/`list` 查看会话。
